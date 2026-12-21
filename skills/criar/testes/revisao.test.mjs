@@ -104,3 +104,11 @@ test('EDITAR_POST_SEM_REDE=1 nunca chama o Codex de verdade', () => {
   assert.match(r.stdout, /FALHOU codex: rede proibida/);
   assert.ok(!existsSync(marca), 'o Codex foi chamado');
 });
+
+test('diagnostico reconhece o Chrome do puppeteer (executablePath pode ser assíncrono)', { skip: !temNavegador }, () => {
+  const t = criarTrabalhoTemp();
+  const r = rodar('diagnostico', ['--json'], t);
+  const d = JSON.parse(r.stdout);
+  assert.equal(d.puppeteer.chrome, true, r.stderr);
+  assert.doesNotMatch(r.stderr, /DEP0187/);
+});

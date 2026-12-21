@@ -36,7 +36,7 @@ function versao(cmd) {
 const nodeMaior = Number(process.versions.node.split('.')[0]);
 const puppeteer = await importarDep('puppeteer', trabalho);
 let chrome = false;
-if (puppeteer) { try { chrome = existsSync(puppeteer.executablePath()); } catch { chrome = false; } }
+if (puppeteer) { try { const ep = await puppeteer.executablePath(); chrome = typeof ep === "string" && existsSync(ep); } catch { chrome = false; } }
 const d = {
   trabalho,
   node: { versao: process.versions.node, ok: nodeMaior >= 22 },
