@@ -1,0 +1,33 @@
+{
+  "nome": "Nome do cliente",
+  "coleta": {
+    "site": "https://...",
+    "instagram": "https://instagram.com/...",
+    "arquivos": [],
+    "data": "AAAA-MM-DD"
+  },
+  "cores": {
+    "primaria": "#1A1A1A",
+    "secundaria": "#3D3D3D",
+    "destaque": "#FFD400",
+    "fundo": "#0E0E0E",
+    "texto": "#FFFFFF"
+  },
+  "fontes": {
+    "titulo": { "familia": "Montserrat", "peso": 800, "origem": "google" },
+    "texto": { "familia": "Inter", "peso": 500, "origem": "google" },
+    "impacto": { "familia": "Anton", "peso": 400, "origem": "google" }
+  },
+  "logo": "assets/logo.png",
+  "tom": "Ex.: direto, bem-humorado, técnico sem jargão",
+  "estilo_visual": "Ex.: minimalista, alto contraste, fotos quentes, muito espaço negativo",
+  "post": {
+    "formatos_de_costume": ["4x5"],
+    "motores": {
+      "rosto": null,
+      "proibidos": []
+    },
+    "usa_foto_da_pessoa": false
+  },
+  "notas": "Mesmo formato do brand.json do editar-video (o bloco legenda dele pode ficar: o editar-post ignora). post.motores.rosto = o único motor que o cliente autorizou para editar fotos dele; proibidos = motores que não podem ser usados para este cliente. Fontes com arquivo: origem 'local' + arquivo (assets/fontes/...)."
+}

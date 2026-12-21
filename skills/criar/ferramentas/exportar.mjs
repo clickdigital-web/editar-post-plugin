@@ -1,12 +1,12 @@
 // exportar.mjs: transforma o modelo de arte em camadas (<cliente>/post-N/peca/) em PNG 1080 de largura (altura do formato: lib/formatos.mjs), pronto para o Instagram.
 //
 // PRECISA, UMA VEZ SÓ (no terminal, dentro da pasta do projeto):
-//   npm install puppeteer
+//   node rodar.mjs preparar   (instala o puppeteer no ambiente .editar-post/ da pasta de trabalho)
 // Isso baixa um Chrome só para este robô (algumas centenas de MB). Se o puppeteer não estiver instalado, o script
 // tenta o puppeteer-core com o Google Chrome do computador (para apontar outro navegador: variável CHROME).
 //
-// COMO USAR (no terminal, dentro da pasta do projeto). <conteudo> é o nome do arquivo em <cliente>/post-N/peca/conteudos/
-// sem o ".js" (ex.: 2026-10-23-meu-post).
+// COMO USAR (de qualquer pasta dentro da pasta de trabalho). A peça é <cliente>/post-N; o conteúdo é sempre
+// <cliente>/post-N/peca/conteudos/conteudo.js e o formato (ou o jogo de anúncio) vem dele.
 //
 //   node rodar.mjs exportar <cliente>/post-N                    a peça final (etapa 5)
 //   node rodar.mjs exportar <cliente>/post-N --etapa 1          etapa 1: o mínimo, sem efeito e sem textura
