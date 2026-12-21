@@ -1,6 +1,6 @@
 {
   "name": "editar-post",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Peças estáticas com a cara da marca no Claude Code: carrossel, post, story, capa de Reels e criativo de anúncio. Ficha de estilo medida nas referências do cliente, arte em camadas conferida com zero erro e imagens pelos motores que você já assina (Magnific, ChatGPT, Gemini) ou por API.",
   "author": { "name": "Click" },
   "license": "MIT",

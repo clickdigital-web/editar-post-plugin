@@ -1,6 +1,6 @@
 # editar-post-plugin
 
-Plugin do Claude Code para peças estáticas — carrossel, post, story, capa de Reels e criativo de anúncio — no estilo medido de cada cliente. Irmão do [editar-video](https://github.com/clickdigitalmkt/editar-video-plugin): mesma organização por cliente, mesmas regras de padrão e variação, e a identidade do cliente é importada de lá.
+Plugin do Claude Code para peças estáticas — carrossel, post, story, capa de Reels e criativo de anúncio — no estilo medido de cada cliente. Irmão do [editar-video](https://github.com/clickdigital-web/editar-video-plugin): mesma organização por cliente, mesmas regras de padrão e variação, e a identidade do cliente é importada de lá.
 
 ## Skills
 
@@ -30,8 +30,17 @@ Plugin do Claude Code para peças estáticas — carrossel, post, story, capa de
 
 Node 22+. O plugin instala o resto sozinho na pasta de trabalho (puppeteer, sharp, onnxruntime-node). Modelos de recorte (~930 MB) e profundidade (99 MB) só quando uma peça precisar, com o seu ok.
 
-## Desenvolvimento
+## Instalação
 
-`npm test` roda os testes (`node:test`). Design em `docs/superpowers/specs/2026-12-21-editar-post-design.md`; sugestões para o plugin de vídeo em `docs/sugestoes-editar-video.md`.
+```
+claude plugin marketplace add clickdigital-web/editar-post-plugin
+claude plugin install editar-post@click-post
+```
+
+## Testes
+
+`npm test` roda os testes (`node:test`).
+
+## Créditos
 
 Partes do modelo de arte, das ferramentas e das técnicas vieram do kit *Posts automáticos com Claude*, com autorização do comprador para reaproveitar. Licença MIT.

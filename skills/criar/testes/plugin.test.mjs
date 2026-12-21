@@ -10,7 +10,7 @@ const json = (p) => JSON.parse(readFileSync(join(RAIZ, p), 'utf8'));
 test('manifesto válido', () => {
   const m = json('.claude-plugin/plugin.json');
   assert.equal(m.name, 'editar-post');
-  assert.equal(m.version, '0.1.0');
+  assert.equal(m.version, '1.0.0');
   assert.equal(m.license, 'MIT');
 });
 

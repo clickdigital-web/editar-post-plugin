@@ -9,8 +9,5 @@ post-*/
 node_modules/
 *.onnx
 
-# rascunho do executor do plano
-.superpowers/
-
 .DS_Store
 Thumbs.db
