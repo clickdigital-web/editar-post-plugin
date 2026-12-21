@@ -1,0 +1,12 @@
+{
+  "name": "click-post",
+  "owner": { "name": "Click" },
+  "description": "Plugins da Click para peças estáticas com Claude Code.",
+  "plugins": [
+    {
+      "name": "editar-post",
+      "source": "./",
+      "description": "Carrossel, post, story e criativo com a cara da marca: do pedido aos PNGs conferidos."
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+# segredos
+.env
+.env.*
+!.env.example
+
+# ambiente e saídas geradas (ficam na pasta de trabalho de quem usa)
+.editar-post/
+post-*/
+node_modules/
+*.onnx
+
+# rascunho do executor do plano
+.superpowers/
+
+.DS_Store
+Thumbs.db

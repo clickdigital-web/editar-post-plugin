@@ -1,0 +1,6 @@
+{
+  "name": "editar-post-plugin",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test \"skills/criar/testes/*.test.mjs\"" }
+}
