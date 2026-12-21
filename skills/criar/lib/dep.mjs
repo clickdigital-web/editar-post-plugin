@@ -25,3 +25,8 @@ export async function importarDep(nome, trabalho) {
   }
   try { const m = await import(nome); return m.default ?? m; } catch { return null; }
 }
+
+// Onde ficam os modelos ONNX (recorte e profundidade): no ambiente da pasta de trabalho, um só para todos os clientes.
+export function pastaModelos() {
+  try { return join(pastaAmbiente(acharTrabalho()), 'modelos'); } catch { return join(process.cwd(), '.editar-post', 'modelos'); }
+}

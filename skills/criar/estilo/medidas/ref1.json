@@ -1,0 +1,417 @@
+{
+  "arquivo": "ref1.png",
+  "original": {
+    "largura": 1080,
+    "altura": 1350
+  },
+  "base": {
+    "largura": 1080,
+    "altura": 1350
+  },
+  "medida_em": {
+    "largura": 1080,
+    "altura": 1350
+  },
+  "formato": "4:5",
+  "paleta": [
+    {
+      "hex": "#0e0e0e",
+      "parte": 81.3,
+      "luz": 5
+    },
+    {
+      "hex": "#ffd400",
+      "parte": 18.7,
+      "luz": 81
+    }
+  ],
+  "paleta_soma": 100,
+  "fundo": {
+    "hex": "#0e0e0e",
+    "parte_da_borda": 100,
+    "parte": 81.3,
+    "liso": true
+  },
+  "destaque": {
+    "hex": "#ffd400",
+    "parte": 18.7,
+    "croma": 0.181
+  },
+  "tom": {
+    "tipo": "escuro",
+    "luz_media": 19.5,
+    "luz_mediana": 5.5
+  },
+  "contraste": {
+    "tipo": "alto",
+    "faixa": 75.3,
+    "luz_p5": 5.5,
+    "luz_p95": 80.8
+  },
+  "nitidez": {
+    "colunas": 12,
+    "linhas": 15,
+    "bloco_px": 90,
+    "legenda": "N = nítido, M = quase nítido (desfoque leve), D = desfocado, L = liso (sem detalhe para medir)",
+    "mapa": [
+      "LLLLLLLLLLLL",
+      "LLLLLLLLLLLL",
+      "LLLLLLLLLLLL",
+      "LLNNNNNNNNLL",
+      "LLNLLLLLLNLL",
+      "LLNLLLLLLNLL",
+      "LLNLLLLLLNLL",
+      "LLNNNNNNNNLL",
+      "LLLLLLLLLLLL",
+      "LLLLLLLLLLLL",
+      "LLLLLLLLLLLL",
+      "LLLLLLLLLLLL",
+      "LLLLLLLLLLLL",
+      "LLLLLLLLLLLL",
+      "LLLLLLLLLLLL"
+    ],
+    "variancia_do_laplaciano": [
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1633.6,
+        1117,
+        1117,
+        1117,
+        1117,
+        1117,
+        1117,
+        1633.6,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1117,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1117,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1117,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1117,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1117,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1117,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1757.7,
+        1117,
+        1117,
+        1117,
+        1117,
+        1117,
+        1117,
+        1757.7,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "medido_em": "a imagem com 540 px de largura",
+    "sem_os_blocos_de_texto": false,
+    "nitido": 12.2,
+    "quase": 0,
+    "desfocado": 0,
+    "liso": 87.8,
+    "onde_nitido": [],
+    "onde_quase": [],
+    "onde_desfocado": [],
+    "onde_liso": [
+      "na imagem toda"
+    ],
+    "frase_nitido": "quase nada nítido para medir",
+    "frase_desfocado": "nada desfocado: o que tem detalhe está nítido"
+  },
+  "vinheta": {
+    "tipo": "sem vinheta",
+    "queda": 0,
+    "unidade": "pontos de luz (0 a 100) do centro até o canto",
+    "como": "medida só no fundo liso",
+    "no_fundo_liso": {
+      "parte_lisa": 79.8,
+      "comparado": "o fundo no centro contra o fundo nos cantos",
+      "luz_de_dentro": 5.5,
+      "luz_nos_cantos": 5.5,
+      "queda": 0,
+      "cantos_medidos": 4,
+      "cantos_mais_escuros": 0
+    },
+    "na_imagem_toda": {
+      "luz_do_centro": 80.7,
+      "luz_das_bordas": 5.5,
+      "luz_dos_cantos": 5.5,
+      "cantos": {
+        "em_cima_esquerda": 5.5,
+        "em_cima_direita": 5.5,
+        "embaixo_esquerda": 5.5,
+        "embaixo_direita": 5.5
+      },
+      "cantos_mais_escuros_que_o_centro": 4,
+      "queda_nos_cantos": 75.2,
+      "queda_nas_bordas": 75.2
+    }
+  },
+  "luz": {
+    "de_onde": "de cima",
+    "lado_mais_claro": "em cima",
+    "diferenca": 21.8,
+    "forca": "média",
+    "unidade": "pontos de luz (0 a 100) de um lado ao outro da imagem",
+    "no_fundo_liso": {
+      "parte_lisa": 79.8,
+      "lado_mais_claro": "nenhum (fundo chapado, sem degradê)",
+      "diferenca": 0
+    },
+    "luz_por_zona": {
+      "ordem": "três linhas (em cima, meio, embaixo), cada uma da esquerda para a direita",
+      "valores": [
+        [
+          16.6,
+          30.6,
+          16.6
+        ],
+        [
+          24.1,
+          47.3,
+          24.1
+        ],
+        [
+          5.5,
+          5.5,
+          5.5
+        ]
+      ]
+    }
+  },
+  "ponto_de_luz": null,
+  "grao": {
+    "tipo": "sem grão",
+    "ruido": 0,
+    "unidade": "desvio do ruído, em níveis de 0 a 255, na imagem medida",
+    "ruido_fino": 0,
+    "ruido_fino_mediano": 0,
+    "ruido_no_fundo_liso": 0
+  },
+  "margens": {
+    "base": {
+      "largura": 1080,
+      "altura": 1350
+    },
+    "caixa": {
+      "x": 199,
+      "y": 299,
+      "largura": 682,
+      "altura": 402
+    },
+    "esquerda": {
+      "px": 199,
+      "pct": 18.4
+    },
+    "direita": {
+      "px": 199,
+      "pct": 18.4
+    },
+    "cima": {
+      "px": 299,
+      "pct": 22.1
+    },
+    "baixo": {
+      "px": 649,
+      "pct": 48.1
+    },
+    "encosta_na_borda": []
+  },
+  "texto": {
+    "medido": false,
+    "motivo": "não achei nenhuma fileira de letras",
+    "linhas": [],
+    "blocos": []
+  },
+  "planos": null,
+  "planos_aviso": "Leitura de planos pulada (--sem-planos).",
+  "frases": [
+    "Tom escuro (luz média 20 de 100). Contraste alto (do 6 ao 81).",
+    "Nitidez: quase nada nítido para medir; nada desfocado: o que tem detalhe está nítido.",
+    "Vinheta: não tem (medida no fundo liso: os cantos ficam iguais ao fundo de dentro).",
+    "Luz: o lado mais claro da imagem é em cima (média, 22 pontos de um lado ao outro). No fundo liso: chapado, sem degradê. Ponto de luz forte: não.",
+    "Grão: sem grão (ruído 0,0).",
+    "Margens do conteúdo na base 1080: esquerda 199 px, direita 199 px, em cima 299 px, embaixo 649 px.",
+    "Texto: não medi (não achei nenhuma fileira de letras). A margem do texto, meça na grade."
+  ],
+  "avisos": []
+}
