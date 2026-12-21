@@ -114,10 +114,11 @@ if (!nome) {
 const cliente = slugCliente(nome);
 const destino = join(trabalho, cliente, 'marca');
 if (existsSync(destino)) {
-  if (!substituir) sair(`${cliente} já tem marca (${destino}). Para trocar, rode de novo com --substituir (a atual vira marca.bak).`, 2);
-  const bak = join(trabalho, cliente, 'marca.bak');
-  rmSync(bak, { recursive: true, force: true });
+  if (!substituir) sair(`${cliente} já tem marca (${destino}). Para trocar, rode de novo com --substituir (a atual vira marca.bak, ou marca.bak-2, -3... sem apagar backup antigo).`, 2);
+  let bak = join(trabalho, cliente, 'marca.bak');
+  for (let n = 2; existsSync(bak); n++) bak = join(trabalho, cliente, `marca.bak-${n}`);
   renameSync(destino, bak);
+  console.log(`A marca anterior foi guardada em ${bak}`);
 }
 
 if (doVideo) {

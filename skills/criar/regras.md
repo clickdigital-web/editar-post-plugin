@@ -12,7 +12,7 @@ Todas as skills do plugin (`criar`, `marca`, `imagem`, `ajustar`) leem este arqu
   <trabalho>/<cliente>/post-N/   uma peça: projeto.md, receita.md, texto.md, prompts/, imagens/ (entrada/, registro.json),
                                  peca/ (o modelo de arte desta peça), conferir/, editor/, exportacao/, creditos.md
   ```
-  Nos guias, `post-N` = `<cliente>/post-N` e `<cliente>` = nome em minúsculas com hífen (ex.: `padaria-sao-joao`). As ferramentas acham a pasta de trabalho subindo de pasta até `.editar-post/` ou `padrao-geral.md`, então a sessão pode estar aberta na pasta de trabalho, na do cliente ou na da peça.
+  Nos guias, `post-N` = `<cliente>/post-N` e `<cliente>` = nome em minúsculas com hífen (ex.: `padaria-sao-joao`). As ferramentas acham a pasta de trabalho subindo de pasta até `.editar-post/` ou `padrao-geral.md`, então o argumento `<cliente>/post-N` funciona de qualquer subpasta. Os outros caminhos (`--prompt-arquivo`, `--ref`, imagens, referências, `<cliente>/marca`) são lidos a partir da pasta atual: **rode as ferramentas sempre da pasta de trabalho** (`cd` nela antes) e escreva os caminhos a partir dela.
 - **Mesma organização do `editar-video`.** A identidade (`brand.json`, `marca.md`, logo, fontes) de um cliente que já existe em `edit-vid/<cliente>/marca/` é importada com `kit-marca importar <pasta>`: não se refaz.
 - Ferramentas de ambiente: `node "${CLAUDE_SKILL_DIR}/ferramentas/rodar.mjs" diagnostico` · `node "${CLAUDE_SKILL_DIR}/ferramentas/rodar.mjs" preparar`
 - Todas as outras passam pelo mesmo lançador (ele prepara o ambiente se faltar): `node "${CLAUDE_SKILL_DIR}/ferramentas/rodar.mjs" <ferramenta> [args]`
@@ -50,7 +50,7 @@ Do método das peças (valem junto com as de cima):
 
 ## Base do cliente ao iniciar (toda skill)
 
-1. Rode o diagnóstico (fase 0) — rápido se já estiver pronto.
+1. Rode o diagnóstico (fase 0) — rápido se já estiver pronto. Na primeira vez numa pasta nova ele responde "Não achei a pasta de trabalho": confirme com o usuário que a pasta aberta é a de trabalho (ex.: `edit-post`) e rode `diagnostico --aqui`, que a marca.
 2. Se não existir `padrao-geral.md` na pasta de trabalho, copie `${CLAUDE_SKILL_DIR}/modelos/padrao-geral.md`; se não existir `CLAUDE.md`, copie `${CLAUDE_SKILL_DIR}/modelos/CLAUDE-trabalho.md` como `CLAUDE.md`; se não existir `motores.json`, copie `${CLAUDE_SKILL_DIR}/modelos/motores.json` e confirme a ordem com o usuário na primeira imagem (fase 5).
 3. Identificado o cliente, leia `<cliente>/marca/` inteiro (regra 9) e rode `kit-marca conferir <cliente>/marca`. Cliente sem pasta aqui mas com pasta no `edit-vid`: ofereça importar a identidade de lá. Registre no `projeto.md` da peça o que encontrou e o que falta criar.
 4. Fale com o usuário em português simples, uma pergunta por vez.

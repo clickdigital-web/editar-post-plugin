@@ -29,9 +29,9 @@ Cada motor tem um guia em `${CLAUDE_SKILL_DIR}/motores/`: leia o do motor antes 
 ## gerar / editar
 Siga o contrato da fase 5 (`${CLAUDE_SKILL_DIR}/../criar/fases/5-imagem.md`):
 1. Referências olhadas escritas na receita (ou, num pedido avulso, no `projeto.md` da peça); prompt gravado em `<cliente>/post-N/prompts/<nome>.txt`.
-2. Pegue o primeiro motor da ordem (`motores.json` filtrado pelo `brand.json`; rosto → `post.motores.rosto` primeiro, sem os que não editam por referência).
+2. Pegue o primeiro motor da ordem (`motores.json` filtrado pelo `brand.json`; rosto → `post.motores.rosto` primeiro, sem os que não editam por referência). A ferramenta também confere: `RECUSADO` (código 6) = motor proibido para o cliente, desligado no `motores.json`, ou foto do cliente (`marca/fotos/`, ou `--uso rosto`) fora do motor de rosto autorizado. Não contorne: use o motor certo ou pergunte ao usuário.
 3. Custo e "pode?" (cada guia diz como estimar). Gere. Resultado em `imagens/<nome>.png` e registrado (`registro.json` + `creditos.md`): as ferramentas registram sozinhas; nos motores por conector ou navegador, depois de baixar, registre com a mesma forma (motor, modelo, prompt, refs, custo, arquivo, ok) acrescentando ao `imagens/registro.json` e uma linha `imagem | motor/modelo | data | arquivo` em `creditos.md`.
-4. Olhe a imagem. Rosto: lado a lado com a foto real (`exportar lado-a-lado`) e pergunte se reconhece.
+4. Gerar de novo com o mesmo nome não apaga a anterior: ela vai para `imagens/anteriores/<nome>-<n>.png` (o registro acompanha), para o usuário poder voltar a ela. Olhe a imagem. Rosto: lado a lado com a foto real (`exportar lado-a-lado`) e pergunte se reconhece.
 5. Falhou: registre a falha (ok: false, com o motivo), diga o que houve e qual é o próximo da ordem; **pergunte antes** se ele custa diferente.
 
 ## recortar

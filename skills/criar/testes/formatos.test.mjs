@@ -66,3 +66,35 @@ test('conferir acusa texto na área de interface do 9x16', { skip: !temNavegador
 test('formatosDoConteudo ignora comentários', () => {
   assert.deepEqual(formatosDoConteudo("window.CARROSSEL = {\n  formato: '9x16', // ou formatos: ['1x1']\n  /* formatos: ['4x5'] */"), ['9x16']);
 });
+
+test('exportar reels sai em 1080x1920 e o conferir roda no formato', { skip: !temNavegador }, async () => {
+  const { t, p } = pecaNova('--formato', 'reels');
+  const r = rodar('exportar', ['j2/post-1', '--so', '1'], t);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.equal(await altura(join(p, 'exportacao', '01.png')), 1920);
+  const c = rodar('conferir', ['j2/post-1', '--so', '1', '--json'], t);
+  assert.ok([0, 1].includes(c.status), c.stderr);
+  assert.ok(Array.isArray(JSON.parse(c.stdout).erros));
+});
+
+test('1x1: exporta e o conferir do exemplo sai sem erro', { skip: !temNavegador }, async () => {
+  const { t, p } = pecaNova('--formato', '1x1');
+  assert.equal(rodar('exportar', ['j2/post-1'], t).status, 0);
+  assert.equal(await altura(join(p, 'exportacao', '01.png')), 1080);
+  const r = rodar('conferir', ['j2/post-1', '--json'], t);
+  const d = JSON.parse(r.stdout);
+  assert.deepEqual(d.erros, [], JSON.stringify(d.erros));
+});
+
+test('cliente com acento e espaço, do começo ao PNG, e "." de dentro da peça', { skip: !temNavegador }, async () => {
+  const t = criarTrabalhoTemp();
+  mkdirSync(join(t, 'padaria-sao-joao', 'marca'), { recursive: true });
+  copyFileSync(join(MODELO, 'estilo-neutro.css'), join(t, 'padaria-sao-joao', 'marca', 'estilo.css'));
+  const prep = rodar('preparar-peca', ['Padaria São João/novo'], t);
+  assert.equal(prep.status, 0, prep.stdout + prep.stderr);
+  const p = join(t, 'padaria-sao-joao', 'post-1');
+  assert.ok(existsSync(join(p, 'peca', 'conteudos', 'conteudo.js')));
+  const r = rodar('exportar', ['.', '--so', '1'], p);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.equal(await altura(join(p, 'exportacao', '01.png')), 1350);
+});

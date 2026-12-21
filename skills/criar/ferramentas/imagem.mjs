@@ -4,20 +4,23 @@
 //
 //   node rodar.mjs imagem checar [--motor codex|gemini-api|openai-api]        o que está pronto (não gasta nada)
 //   node rodar.mjs imagem gerar <cliente>/post-N --motor gemini-api|openai-api|codex --prompt-arquivo <txt>
-//        [--ref img]... [--formato 4x5] [--modelo apelido-ou-id] [--saida nome] [--pode]
+//        [--ref img]... [--formato 4x5] [--modelo apelido-ou-id] [--saida nome] [--uso rosto] [--pode]
 //   node rodar.mjs imagem esperar <cliente>/post-N --nome <saida> [--tempo 1800]   (modo entrega)
 //
 // gerar mostra a estimativa (linha "CUSTO ...") e só gera com --pode: sem ele, sai com código 4.
+// Recusa (código 6, antes do custo) motor proibido no brand.json do cliente, desligado no motores.json, ou foto do
+// cliente (referência em <cliente>/marca/fotos/, ou --uso rosto) fora do motor de rosto que ele autorizou.
+// Imagem com o mesmo nome não se perde: a anterior vai para imagens/anteriores/<nome>-<n>.png.
 // Resultado: <peça>/imagens/<saida>.png, registrado em imagens/registro.json e creditos.md.
 // Falhou: registra a falha, imprime "FALHOU <motor>: <motivo>" e "PROXIMO <motor|nenhum>", código 1.
 // esperar: observa <peça>/imagens/entrada/; tempo esgotado → "ESPERANDO_AINDA", código 5.
 //
 // A chave das APIs pagas fica no .env da pasta de trabalho. Este script lê dali e nunca mostra o valor.
 // Testes: EDITAR_POST_SEM_REDE=1 proíbe qualquer acesso à rede; EDITAR_POST_FALHA_SIMULADA=<motivo> finge a falha.
-import { spawnSync } from 'node:child_process';
+import { executar } from '../lib/executar.mjs';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
-import { basename, extname, join, relative, resolve } from 'node:path';
+import { basename, extname, isAbsolute, join, relative, resolve } from 'node:path';
 import { acharTrabalho, resolverPeca } from '../lib/caminhos.mjs';
 import { importarDep } from '../lib/dep.mjs';
 import { formato as lerFormato } from '../lib/formatos.mjs';
@@ -145,6 +148,7 @@ const MOTORES = {
     // Roda numa pasta temporária isolada com as referências copiadas. A imagem sai em $CODEX_HOME/generated_images/
     // (padrão ~/.codex) e o pedido manda copiar para a pasta; procuramos nos dois lugares.
     async gerar({ prompt, refs, proporcao }) {
+      if (process.env.EDITAR_POST_SEM_REDE === '1') throw new Error('rede proibida (EDITAR_POST_SEM_REDE=1): o Codex não é chamado');
       const pasta = mkdtempSync(join(tmpdir(), 'editar-post-codex-'));
       const codexHome = process.env.CODEX_HOME || join(homedir(), '.codex');
       const geradas = join(codexHome, 'generated_images');
@@ -156,10 +160,13 @@ const MOTORES = {
         'Não escreva código e não crie outros arquivos. Quando a imagem estiver pronta, copie o PNG final para ./resultado.png nesta pasta.',
         '', 'PEDIDO:', prompt,
       ].filter((l) => l !== null).join('\n');
-      const a = ['exec', '--skip-git-repo-check', '--sandbox', 'workspace-write', '-C', pasta];
-      if (copias.length) a.push('-i', copias.join(','));
-      a.push(pedido);
-      const r = spawnSync('codex', a, { encoding: 'utf8', timeout: 900000, shell: process.platform === 'win32' });
+      // O pedido vai pela entrada padrão ("-" logo depois de exec): na linha de comando, o cmd do Windows cortaria
+      // tudo depois da 1ª quebra de linha, e o --image (que aceita vários valores) poderia engolir o texto.
+      const a = ['exec', '-', '--skip-git-repo-check', '--sandbox', 'workspace-write', '-C', pasta];
+      if (copias.length) a.push('--image', copias.join(','));
+      let r;
+      try { r = executar('codex', a, { timeout: 900000, entrada: pedido }); }
+      catch (e) { throw new Error(`não deu para chamar o Codex: ${e.message}`); }
       const procurar = () => {
         if (existsSync(join(pasta, 'resultado.png'))) return join(pasta, 'resultado.png');
         if (!existsSync(geradas)) return null;
@@ -197,9 +204,9 @@ if (acao === 'checar') {
   const quais = valores.motor ? [valores.motor] : ['codex', 'gemini-api', 'openai-api'];
   for (const m of quais) {
     if (m === 'codex') {
-      const v = spawnSync('codex', ['--version'], { encoding: 'utf8', shell: process.platform === 'win32' });
+      const v = executar('codex', ['--version']);
       if (v.status !== 0) { console.log('codex: FALTA (o Codex CLI não está instalado: npm install -g @openai/codex)'); continue; }
-      const s = spawnSync('codex', ['login', 'status'], { encoding: 'utf8', shell: process.platform === 'win32' });
+      const s = executar('codex', ['login', 'status']);
       const logado = s.status === 0 && !/not logged/i.test(`${s.stdout}${s.stderr}`);
       console.log(`codex: ${v.stdout.trim()} · ${logado ? `logado (${`${s.stdout}${s.stderr}`.trim().split('\n')[0]})` : 'SEM LOGIN (rode: codex login)'}`);
     } else if (NOMES_CHAVE[m]) {
@@ -212,6 +219,22 @@ if (acao === 'checar') {
 
 let peca;
 try { peca = resolverPeca(alvo); } catch (e) { sair(e.message); }
+
+// Antes de gravar imagens/<nome>.png: a que já existe vai para imagens/anteriores/ e o registro passa a apontar para lá.
+function guardarAnterior(nome) {
+  const atual = join(peca.imagens, `${nome}.png`);
+  if (!existsSync(atual)) return;
+  const pasta = join(peca.imagens, 'anteriores');
+  mkdirSync(pasta, { recursive: true });
+  let n = 1;
+  while (existsSync(join(pasta, `${nome}-${n}.png`))) n++;
+  renameSync(atual, join(pasta, `${nome}-${n}.png`));
+  if (existsSync(peca.registro)) {
+    const reg = JSON.parse(readFileSync(peca.registro, 'utf8').replace(/^\uFEFF/, ''));
+    for (const item of reg) if (item.arquivo === `imagens/${nome}.png`) item.arquivo = `imagens/anteriores/${nome}-${n}.png`;
+    writeFileSync(peca.registro, JSON.stringify(reg, null, 2));
+  }
+}
 
 // ================================================================ esperar (modo entrega)
 if (acao === 'esperar') {
@@ -235,6 +258,7 @@ if (acao === 'esperar') {
   if (!pronta) { console.log('ESPERANDO_AINDA'); process.exit(5); }
   const destino = join(peca.imagens, `${nome}.png`);
   mkdirSync(peca.imagens, { recursive: true });
+  guardarAnterior(nome);
   if (/\.png$/i.test(achada)) copyFileSync(achada, destino);
   else {
     const sharp = await importarDep('sharp');
@@ -263,6 +287,14 @@ for (const r of refsAbs) {
   if (!existsSync(r)) sair(`Não achei a referência: ${r}`);
   if (!MIME[extname(r).toLowerCase()]) sair(`Referência em formato não aceito: ${r} (use PNG, JPG ou WEBP)`);
 }
+let brand = {};
+try { brand = JSON.parse(readFileSync(join(peca.marca, 'brand.json'), 'utf8').replace(/^\uFEFF/, '')); } catch { /* sem brand.json: sem restrição */ }
+const regrasCliente = brand?.post?.motores || {};
+const fotos = join(peca.marca, 'fotos');
+const uso = valores.uso === 'rosto' || refsAbs.some((r) => { const x = relative(fotos, r); return !!x && !x.startsWith('..') && !isAbsolute(x); }) ? 'rosto' : 'geral';
+if ((regrasCliente.proibidos || []).includes(motor)) sair(`RECUSADO: o motor ${motor} é proibido para este cliente (brand.json › post.motores.proibidos). Use outro da ordem.`, 6);
+if (lerMotores(trabalho).motores?.[motor]?.ativo === false) sair(`RECUSADO: o motor ${motor} está desligado no motores.json. Só ligue com o ok do usuário (/editar-post:imagem configurar).`, 6);
+if (uso === 'rosto' && regrasCliente.rosto && regrasCliente.rosto !== motor) sair(`RECUSADO: foto/rosto do cliente só vai para o motor autorizado (${regrasCliente.rosto}, brand.json › post.motores.rosto). Use esse, ou pergunte ao usuário antes de mudar.`, 6);
 let fmt;
 try { fmt = lerFormato(valores.formato || '4x5'); } catch (e) { sair(e.message); }
 const proporcao = PROPORCAO[fmt.id];
@@ -281,6 +313,7 @@ try {
   const r = await MOTORES[motor].gerar({ prompt, refs: refsAbs, proporcao, modelo: valores.modelo });
   mkdirSync(peca.imagens, { recursive: true });
   const destino = join(peca.imagens, `${saida}.png`);
+  guardarAnterior(saida);
   const sharp = await importarDep('sharp');
   if (sharp) await sharp(r.buffer).png().toFile(destino); else writeFileSync(destino, r.buffer);
   registrar(peca, { ...base, modelo: r.modelo || base.modelo, arquivo: `imagens/${saida}.png`, ok: true });
@@ -288,9 +321,7 @@ try {
 } catch (e) {
   const motivo = e.name === 'TimeoutError' ? 'o serviço demorou demais para responder' : e.message;
   registrar(peca, { ...base, arquivo: null, ok: false, erro: motivo });
-  let brand = {};
-  try { brand = JSON.parse(readFileSync(join(peca.marca, 'brand.json'), 'utf8')); } catch { /* sem brand.json: sem restrição */ }
-  const proximo = proximoMotor(ordemPara(lerMotores(trabalho), brand, 'geral'), motor);
+  const proximo = proximoMotor(ordemPara(lerMotores(trabalho), brand, uso), motor);
   console.log(`FALHOU ${motor}: ${motivo}`);
   console.log(`PROXIMO ${proximo || 'nenhum'}`);
   if (proximo) console.log('(pergunte ao usuário antes de usar o próximo se ele custar diferente)');

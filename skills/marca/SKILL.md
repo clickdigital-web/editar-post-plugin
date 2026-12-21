@@ -17,7 +17,7 @@ Faça a "Base do cliente ao iniciar" de `regras.md`. Depois, conforme o pedido:
 `node "${CLAUDE_SKILL_DIR}/../criar/ferramentas/rodar.mjs" kit-marca importar <zip | pasta | URL git> [--cliente "Nome"] [--substituir]`
 - **Do edit-vid (atalho):** se o usuário diz "pega a marca do vídeo" ou o cliente não tem pasta aqui, procure `../edit-vid/<cliente>/marca` (ao lado da pasta de trabalho; na Click, `C:\Users\Click\Documents\edit-vid`). A ferramenta reconhece a marca do vídeo e traz só a identidade (`brand.json`, `marca.md`, `prancha.png`, logo, fontes) — o `padrao.md`, os efeitos e o áudio são de vídeo e ficam lá. Depois diga o que falta para peças estáticas (a ficha visual: fase 2).
 - Kit do próprio editar-post (zip do `exportar`, pasta ou repositório git): traz tudo.
-- O cliente já tem marca aqui: a ferramenta sai com código 2. Pergunte se substitui; com o sim, `--substituir` guarda a antiga em `<cliente>/marca.bak`.
+- O cliente já tem marca aqui: a ferramenta sai com código 2. Pergunte se substitui; com o sim, `--substituir` guarda a antiga em `<cliente>/marca.bak` (se já existe, `marca.bak-2`, `-3`…; nenhum backup é apagado).
 
 ## exportar
 `kit-marca exportar <cliente>/marca` → `<trabalho>/<cliente>-marca.zip`. **Sem** `fotos/` (rostos reais): só com `--com-fotos` e o sim explícito do usuário, porque o zip vai para outra pessoa.

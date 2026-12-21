@@ -1,16 +1,21 @@
 // diagnostico.mjs: confere o ambiente do editar-post na pasta de trabalho, sem instalar nada.
 //   node diagnostico.mjs           relatório em linhas (OK / XX obrigatório faltando / -- opcional faltando)
 //   node diagnostico.mjs --json    o mesmo em JSON
+//   node diagnostico.mjs --aqui    1ª vez: se nenhuma pasta acima é de trabalho, marca a pasta atual (cria .editar-post/)
 // Chaves do .env: só diz se existem e estão preenchidas. Nunca mostra o valor.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
+import { executar } from '../lib/executar.mjs';
 import { join } from 'node:path';
 import { acharTrabalho } from '../lib/caminhos.mjs';
 import { importarDep, pastaAmbiente } from '../lib/dep.mjs';
 
 const comoJson = process.argv.includes('--json');
 let trabalho;
-try { trabalho = acharTrabalho(); } catch (e) { console.error(e.message); process.exit(2); }
+try { trabalho = acharTrabalho(); } catch (e) {
+  if (!process.argv.includes('--aqui')) { console.error(`${e.message}\nSe esta é a pasta de trabalho, rode de novo com --aqui.`); process.exit(2); }
+  trabalho = process.cwd();
+  mkdirSync(pastaAmbiente(trabalho), { recursive: true });
+}
 
 function chavesDoEnv() {
   const r = { GEMINI_API_KEY: false, OPENAI_API_KEY: false };
@@ -24,7 +29,7 @@ function chavesDoEnv() {
 }
 
 function versao(cmd) {
-  const s = spawnSync(cmd, ['--version'], { encoding: 'utf8', shell: process.platform === 'win32', timeout: 20000 });
+  const s = executar(cmd, ['--version'], { timeout: 20000 });
   return s.status === 0 ? (s.stdout || s.stderr).trim().split(/\r?\n/)[0] : null;
 }
 
@@ -35,11 +40,11 @@ if (puppeteer) { try { chrome = existsSync(puppeteer.executablePath()); } catch 
 const d = {
   trabalho,
   node: { versao: process.versions.node, ok: nodeMaior >= 22 },
-  npm: { versao: versao('npm'), ok: !!versao('npm') },
+  npm: (() => { const v = versao('npm'); return { versao: v, ok: !!v }; })(),
   puppeteer: { ok: !!puppeteer, chrome },
   sharp: { ok: !!(await importarDep('sharp', trabalho)) },
   onnxruntime: { ok: !!(await importarDep('onnxruntime-node', trabalho)) },
-  codex: { versao: versao('codex'), ok: !!versao('codex') },
+  codex: (() => { const v = versao('codex'); return { versao: v, ok: !!v }; })(),
   chaves: chavesDoEnv(),
   motores: { ok: existsSync(join(trabalho, 'motores.json')) },
 };

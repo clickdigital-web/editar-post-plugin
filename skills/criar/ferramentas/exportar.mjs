@@ -424,14 +424,15 @@ if (zoom) {
   // Prévia: os slides em fila (como no arrastar do Instagram) e as capas extras embaixo.
   if (!so && feitos.length > 1) {
     mkdirSync(pastaConferir, { recursive: true });
+    const altPrevia = Math.round(360 * ALTURA / LARGURA); // a miniatura segue a proporção do formato
     const b64 = (f) => `data:image/png;base64,${readFileSync(f).toString('base64')}`;
     const html = `<!doctype html><meta charset="utf-8"><body style="margin:0;background:#111;padding:40px;display:flex;flex-direction:column;gap:40px;width:max-content">
       <div style="display:flex">${feitos.map((f) => `<img src="${b64(f)}">`).join('')}</div>
       ${extras.length ? `<div style="display:flex;gap:30px"><img src="${b64(feitos[0])}">${extras.map((f) => `<img src="${b64(f)}">`).join('')}</div>` : ''}
-      <style>img{width:360px;height:450px;display:block}</style></body>`;
+      <style>img{width:360px;height:${altPrevia}px;display:block}</style></body>`;
     const arqHtml = join(pastaConferir, '_previa.html');
     writeFileSync(arqHtml, html);
-    await pagina.setViewport({ width: 80 + feitos.length * 360, height: 80 + 450 * (extras.length ? 2 : 1) + (extras.length ? 40 : 0), deviceScaleFactor: 1 });
+    await pagina.setViewport({ width: 80 + feitos.length * 360, height: 80 + altPrevia * (extras.length ? 2 : 1) + (extras.length ? 40 : 0), deviceScaleFactor: 1 });
     await pagina.goto(pathToFileURL(arqHtml).href, { waitUntil: 'load' });
     const nomePrevia = etapa < 5 ? `previa-etapa-${etapa}.png` : 'previa.png';
     await pagina.screenshot({ path: join(pastaConferir, nomePrevia), type: 'png', fullPage: true });
