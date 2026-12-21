@@ -10,6 +10,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { acharTrabalho, copiarPasta, proximaPeca, resolverPeca, slugCliente } from '../lib/caminhos.mjs';
+import { formato as lerFormato } from '../lib/formatos.mjs';
 
 const MODELO = join(dirname(fileURLToPath(import.meta.url)), '..', 'modelo');
 const MOTOR = ['modelo.html', 'modelo.js', 'modelo.css', 'larga.js', 'mapas.js', 'blocos-editor.js'];
@@ -23,6 +24,7 @@ if (!alvo) sair('Uso: node preparar-peca.mjs <cliente>/novo|<cliente>/post-N [--
 const exemplo = opcao('--exemplo', 'editorial');
 if (!EXEMPLOS[exemplo]) sair(`Exemplo desconhecido: ${exemplo} (use editorial, infinito ou classico).`);
 const formato = opcao('--formato', null);
+if (formato) { try { lerFormato(formato); } catch (e) { sair(e.message); } }
 
 let trabalho;
 try { trabalho = acharTrabalho(); } catch (e) { sair(e.message); }
@@ -43,6 +45,8 @@ const rel = relative(p.pastaModelo, join(marca, 'estilo.css')).replace(/\\/g, '/
 writeFileSync(join(p.pastaModelo, 'estilo.css'), `/* O estilo do cliente: a ficha de estilo em código fica na marca. Não edite aqui. */\n@import url("${rel}");\n`);
 if (!existsSync(p.conteudo)) {
   let txt = readFileSync(join(MODELO, 'conteudos', EXEMPLOS[exemplo]), 'utf8');
+  if (formato) txt = txt.replace(/window\.CARROSSEL = \{/, (m) => `${m}
+  formato: '${formato}', // 4x5, 1x1, 9x16 ou reels (jogo de anúncio: a chave formatos, com a lista dos tamanhos)`);
   writeFileSync(p.conteudo, txt);
   console.log(`conteúdo criado a partir de ${EXEMPLOS[exemplo]}`);
 }

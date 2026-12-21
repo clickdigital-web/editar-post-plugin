@@ -57,12 +57,15 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync, unlinkSync } from '
 import { dirname, join, resolve, basename } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { spawnSync } from 'node:child_process';
 import { acharTrabalho, resolverPeca } from '../lib/caminhos.mjs';
+import { formato, formatosDoConteudo } from '../lib/formatos.mjs';
 import { abrirNavegador as abrirNav } from '../lib/navegador.mjs';
 
 let TRABALHO = null;
 try { TRABALHO = acharTrabalho(); } catch { /* lado-a-lado, grade, cores e fontes funcionam fora da pasta de trabalho */ }
-const LARGURA = 1080, ALTURA = 1350;
+const LARGURA = 1080;
+let ALTURA = 1350; // muda para o formato da peça (lib/formatos.mjs) depois de ler o conteúdo
 const args = process.argv.slice(2);
 const opcao = (k) => { const i = args.indexOf(k); if (i < 0) return null; const v = args[i + 1]; args.splice(i, 2); return v ?? ''; };
 const sair = (msg) => { console.error(msg); process.exit(1); };
@@ -267,6 +270,7 @@ const tema = opcao('--tema');
 const zoom = opcao('--zoom');
 const camadasDe = opcao('--camadas');
 const saidaPedida = opcao('--saida');
+const formatoPedido = opcao('--formato');
 // --mapas: todos os mapas de conferência; --mapas margens,luz: só esses.
 const MAPAS = ['margens', 'construcao', 'profundidade', 'desfoque', 'luz'];
 let mapas = null;
@@ -285,11 +289,27 @@ const nome = 'conteudo';
 const pastaModelo = PECA.pastaModelo;
 if (!existsSync(join(pastaModelo, 'modelo.html'))) sair(`A peça ainda não tem o modelo de arte: rode node rodar.mjs preparar-peca ${PECA.cliente}/${PECA.nome}`);
 if (!existsSync(PECA.conteudo)) sair(`Não achei o conteúdo ${PECA.conteudo}.`);
+// Formatos: o conteúdo diz (formato: '9x16' ou formatos: [...] no jogo de anúncio). Vários: um export por formato,
+// cada um em exportacao/<formato>/ e conferir/<formato>/.
+let FORMATOS_PECA;
+try { FORMATOS_PECA = formatosDoConteudo(readFileSync(PECA.conteudo, 'utf8')); } catch (e) { sair(e.message); }
+if (!formatoPedido && FORMATOS_PECA.length > 1) {
+  for (const f of FORMATOS_PECA) {
+    console.log(`== formato ${f}`);
+    const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url), ...process.argv.slice(2), '--formato', f], { stdio: 'inherit' });
+    if (r.status) process.exit(r.status);
+  }
+  process.exit(0);
+}
+let FORMATO;
+try { FORMATO = formato(formatoPedido || FORMATOS_PECA[0]); } catch (e) { sair(e.message); }
+const VARIOS = FORMATOS_PECA.length > 1;
+ALTURA = FORMATO.altura;
 const modelo = pathToFileURL(join(pastaModelo, 'modelo.html')).href;
 
 const base = saidaPedida ? resolve(saidaPedida) : PECA.peca;
-const pastaArte = saidaPedida ? base : PECA.exportacao;
-const pastaConferir = saidaPedida ? base : PECA.conferir;
+const pastaArte = saidaPedida ? base : VARIOS ? join(PECA.exportacao, FORMATO.id) : PECA.exportacao;
+const pastaConferir = saidaPedida ? base : VARIOS ? join(PECA.conferir, FORMATO.id) : PECA.conferir;
 
 const navegador = await abrirNavegador();
 const pagina = await navegador.newPage();
@@ -303,7 +323,7 @@ pagina.on('console', (m) => {
 
 async function abrir(params, escala = 1) {
   await pagina.setViewport({ width: LARGURA, height: ALTURA, deviceScaleFactor: escala });
-  const url = `${modelo}?c=${encodeURIComponent(nome)}&${new URLSearchParams(params)}`;
+  const url = `${modelo}?c=${encodeURIComponent(nome)}&f=${FORMATO.id}&h=${ALTURA}&${new URLSearchParams(params)}`;
   await pagina.goto(url, { waitUntil: 'networkidle0', timeout: 60000 });
   await pagina.evaluate(async () => {
     await document.fonts.ready;

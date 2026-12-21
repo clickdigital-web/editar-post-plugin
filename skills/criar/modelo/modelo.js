@@ -22,6 +22,9 @@
 (function () {
   const q = new URLSearchParams(location.search);
   const nome = (q.get('c') || 'exemplo').replace(/[^a-zA-Z0-9_-]/g, '');
+  // O formato vem no endereço (f e h), posto pelo exportar/conferir a partir do conteúdo (lib/formatos.mjs). Padrão: 4:5.
+  window.FORMATO = { id: q.get('f') || '4x5', largura: 1080, altura: Math.max(1, parseInt(q.get('h') || '1350', 10)) };
+  document.documentElement.style.setProperty('--ed-altura', window.FORMATO.altura + 'px');
   const n = Math.max(1, parseInt(q.get('s') || '1', 10));
   const ETAPA = [1, 3, 5].includes(Number(q.get('etapa'))) ? Number(q.get('etapa')) : 5;
   const CAMADAS = ['fundo', 'imagem', 'titulo', 'assunto', 'frente', 'acabamento'];
@@ -377,7 +380,7 @@
     if (!a) return '';
     const img = (cls, st) => `<img class="${cls}" src="${caminho(a.arq)}" alt="" style="${st}">`;
     if (a.cobrir) {
-      const st = `left:0;top:0;width:1080px;height:1350px;object-fit:cover;${estilo({ objectPosition: fundo.posicao, transform: fundo.zoom ? `scale(${fundo.zoom})` : undefined, transformOrigin: fundo.posicao })}`;
+      const st = `left:0;top:0;width:1080px;height:${window.FORMATO.altura}px;object-fit:cover;${estilo({ objectPosition: fundo.posicao, transform: fundo.zoom ? `scale(${fundo.zoom})` : undefined, transformOrigin: fundo.posicao })}`;
       return img(`ed-assunto${a.limpar ? ' limpo' : ''}`, st);
     }
     const s = a.sombra === false ? null : { x: 16, y: 22, blur: 26, ...(a.sombra || {}) };

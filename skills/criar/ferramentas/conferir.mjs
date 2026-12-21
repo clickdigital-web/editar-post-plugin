@@ -38,15 +38,20 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { resolverPeca } from '../lib/caminhos.mjs';
+import { formato, formatosDoConteudo } from '../lib/formatos.mjs';
 import { abrirNavegador as abrirNav } from '../lib/navegador.mjs';
-const W = 1080, H = 1350;
+const W = 1080;
+let H = 1350; // muda para o formato da peça depois de ler o conteúdo
 const args = process.argv.slice(2);
 const opcao = (k) => { const i = args.indexOf(k); if (i < 0) return null; const v = args[i + 1]; args.splice(i, 2); return v ?? ''; };
 const sair = (msg) => { console.error(msg); process.exit(2); };
 const soTxt = opcao('--so');
 const so = soTxt ? soTxt.split(',').map(Number).filter(Boolean) : null;
 const saidaPedida = opcao('--saida');
+const formatoPedido = opcao('--formato');
 const emJson = args.includes('--json');
 const alvo = args.find((a) => !a.startsWith('--'));
 if (!alvo) sair('Uso: node rodar.mjs conferir <cliente>/post-N [--so 1,3] [--json] [--saida pasta]\n(veja o começo deste arquivo)');
@@ -57,9 +62,27 @@ const nome = 'conteudo';
 const pastaModelo = PECA.pastaModelo;
 if (!existsSync(join(pastaModelo, 'modelo.html'))) sair(`A peça ainda não tem o modelo de arte: rode node rodar.mjs preparar-peca ${PECA.cliente}/${PECA.nome}`);
 if (!existsSync(PECA.conteudo)) sair(`Não achei o conteúdo ${PECA.conteudo}.`);
+let FORMATOS_PECA;
+try { FORMATOS_PECA = formatosDoConteudo(readFileSync(PECA.conteudo, 'utf8')); } catch (e) { sair(e.message); }
+if (!formatoPedido && FORMATOS_PECA.length > 1) {
+  // Jogo de anúncio: uma conferência por formato; o JSON junta os erros de todos.
+  const juntos = { nome: `${PECA.cliente}/${PECA.nome}`, formatos: {}, erros: [], avisos: [] };
+  let pior = 0;
+  for (const f of FORMATOS_PECA) {
+    const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url), ...process.argv.slice(2), '--formato', f], { encoding: 'utf8', stdio: emJson ? 'pipe' : 'inherit' });
+    pior = Math.max(pior, r.status ?? 1);
+    if (emJson && r.stdout) { const d = JSON.parse(r.stdout); juntos.formatos[f] = d; juntos.erros.push(...d.erros.map((e) => ({ ...e, formato: f }))); juntos.avisos.push(...d.avisos.map((e) => ({ ...e, formato: f }))); }
+  }
+  if (emJson) console.log(JSON.stringify(juntos, null, 1));
+  process.exit(pior);
+}
+let FORMATO;
+try { FORMATO = formato(formatoPedido || FORMATOS_PECA[0]); } catch (e) { sair(e.message); }
+const VARIOS = FORMATOS_PECA.length > 1;
+H = FORMATO.altura;
 if (!existsSync(join(pastaModelo, 'mapas.js'))) sair(`Não achei o ${join(pastaModelo, 'mapas.js')}: a conferência precisa dele (e do modelo.html que chama o mapas.js).`);
 const modelo = pathToFileURL(join(pastaModelo, 'modelo.html')).href;
-const saida = saidaPedida ? resolve(saidaPedida) : PECA.conferir;
+const saida = saidaPedida ? resolve(saidaPedida) : VARIOS ? join(PECA.conferir, FORMATO.id) : PECA.conferir;
 
 // ---------------------------------------------------------------- o navegador: lib/navegador.mjs
 const abrirNavegador = () => abrirNav(PECA.trabalho);
@@ -68,7 +91,7 @@ const abrirNavegador = () => abrirNav(PECA.trabalho);
 // As fotos de cada slide voltam para a página, que abre os PNG e faz as contas. Assim a conferência não precisa de
 // nenhum programa além do navegador que o exportador já usa.
 function bancada() {
-  const W = 1080, H = 1350;
+  const W = 1080, H = (window.FORMATO && window.FORMATO.altura) || 1350;
   let guardado = null;
   async function ler(b64) {
     const bin = atob(b64), bytes = new Uint8Array(bin.length);
@@ -199,7 +222,7 @@ pagina.on('pageerror', (e) => avisosDoModelo.push(`erro na página: ${e.message}
 
 async function abrir(n) {
   avisosDoModelo = [];
-  await pagina.goto(`${modelo}?c=${encodeURIComponent(nome)}&s=${n}&medir=1`, { waitUntil: 'networkidle0', timeout: 60000 });
+  await pagina.goto(`${modelo}?c=${encodeURIComponent(nome)}&f=${FORMATO.id}&h=${H}&s=${n}&medir=1`, { waitUntil: 'networkidle0', timeout: 60000 });
   await pagina.evaluate(async () => {
     await document.fonts.ready;
     await Promise.all([...document.images].map((i) => (i.complete ? null : new Promise((r) => { i.onload = r; i.onerror = r; }))));
@@ -240,6 +263,15 @@ for (const n of cards) {
   for (const q of [...new Set(quebradas)]) diz('erro', n, 'imagem-nao-encontrada', `a imagem ${q} não foi encontrada`, ig);
   // 2. As regras que saem só das medidas (margem, bloco do título, letra pequena, foco, tamanho, quantidade).
   for (const r of m.regras || []) diz(r.nivel, n, r.id, r.texto, ig);
+  // Área segura do formato (story e Reels: a interface cobre o topo e a base) e, na capa de Reels, o recorte do grid.
+  for (const t of m.textos.filter((x) => x.visivel)) {
+    const { topo, base } = FORMATO.seguro;
+    if ((topo && t.caixa.y < topo) || (base && t.caixa.y2 > H - base)) diz('erro', n, 'fora-da-area-segura', `${curto(t.texto)}: fica onde a interface do ${FORMATO.id === 'reels' ? 'Reels' : 'story'} cobre (topo ${topo} px, base ${base} px)`, ig);
+    for (const g of FORMATO.grade || []) {
+      const alt = formato(g).altura, y0 = (H - alt) / 2;
+      if (['palavra', 'titulo'].includes(t.papel) && (t.caixa.y < y0 || t.caixa.y2 > y0 + alt)) diz('erro', n, 'fora-do-grid', `${curto(t.texto)}: sai do recorte ${g} que aparece no grid do perfil`, ig);
+    }
+  }
 
   for (const t of m.textos.filter((x) => x.visivel && x.ajuste)) {
     const d = Math.max(Math.abs(t.ajuste.esquerda), Math.abs(t.ajuste.direita));

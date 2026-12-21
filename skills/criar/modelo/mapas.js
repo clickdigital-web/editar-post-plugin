@@ -50,7 +50,7 @@
   const NOMES = ['margens', 'construcao', 'profundidade', 'desfoque', 'luz', 'texto', 'elementos'];
   const MAPA = NOMES.includes(q.get('mapa')) ? q.get('mapa') : null;
   const ATIVO = !!MAPA || q.get('medir') === '1';
-  const W = 1080, H = 1350, NS = 'http://www.w3.org/2000/svg';
+  const W = 1080, H = Math.max(1, parseInt(q.get('h') || '1350', 10)), NS = 'http://www.w3.org/2000/svg';
   const PADRAO = {
     margemMin: null, colado: 0.5, palavraSangra: false, tituloEmBloco: false, blocoTolerancia: 0.025, textoMin: 26,
     cobreTitulo: [0.3, 0.5], cobreTexto: [0.05, 0.15], elementosMax: 3, fatiaMin: 0.06, ampliada: [1.15, 1.5],
