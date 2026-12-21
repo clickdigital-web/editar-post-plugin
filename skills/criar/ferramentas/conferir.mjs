@@ -12,7 +12,7 @@
 //   node rodar.mjs conferir <cliente>/post-N --json       o resultado em JSON na tela (para outro programa ler)
 //   node rodar.mjs conferir <cliente>/post-N --saida <pasta>   grava o relatório em outra pasta
 //
-// ONDE SAI: posts/<conteudo>/conferir/conferencia.md (o relatório) e conferencia.json (as medidas todas).
+// ONDE SAI: <cliente>/post-N/conferir/conferencia.md (o relatório) e conferencia.json (as medidas todas).
 // O comando termina com ERRO (código 1) quando há erro: só mostre a peça com zero erro. Aviso é para olhar.
 //
 // ERROS (reprovam)
@@ -33,7 +33,7 @@
 //   tinta de uma letra grande fica longe de onde o modelo mede pela fonte: o alinhamento automático sai fora)
 // Os números de cada regra mudam no conteúdo (conferencia: { ... }): veja o começo de modelo/mapas.js.
 //
-// A raiz do projeto é a pasta de cima desta (ferramentas/..). O modelo fica em design/modelo/ (ou modelo/, no kit).
+// A peça (<cliente>/post-N) diz onde está tudo: lib/caminhos.mjs. O modelo de arte fica em <cliente>/post-N/peca/.
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';

@@ -1,11 +1,11 @@
-// exportar.mjs: transforma o modelo de arte em camadas (design/modelo/) em PNG 1080 x 1350, pronto para o Instagram.
+// exportar.mjs: transforma o modelo de arte em camadas (<cliente>/post-N/peca/) em PNG 1080 de largura (altura do formato: lib/formatos.mjs), pronto para o Instagram.
 //
 // PRECISA, UMA VEZ SÓ (no terminal, dentro da pasta do projeto):
 //   npm install puppeteer
 // Isso baixa um Chrome só para este robô (algumas centenas de MB). Se o puppeteer não estiver instalado, o script
 // tenta o puppeteer-core com o Google Chrome do computador (para apontar outro navegador: variável CHROME).
 //
-// COMO USAR (no terminal, dentro da pasta do projeto). <conteudo> é o nome do arquivo em design/modelo/conteudos/
+// COMO USAR (no terminal, dentro da pasta do projeto). <conteudo> é o nome do arquivo em <cliente>/post-N/peca/conteudos/
 // sem o ".js" (ex.: 2026-10-23-meu-post).
 //
 //   node rodar.mjs exportar <cliente>/post-N                    a peça final (etapa 5)
@@ -40,19 +40,19 @@
 //                                                               trecho da referência: a que ficar igual é a escolhida
 //
 // ONDE SAI (sem --saida):
-//   posts/<conteudo>/arte/01.png ... NN.png        a peça final (só o que vai para o Instagram)
-//   posts/<conteudo>/arte/capa-<tema>.png          capas extras, se o conteúdo pedir (capas: [...])
-//   posts/<conteudo>/conferir/previa.png           todos os slides em fila, para ler a sequência
-//   posts/<conteudo>/conferir/larga.png            só no carrossel infinito (panorama ou travessia no conteúdo): a tela
+//   <cliente>/post-N/exportacao/01.png ... NN.png        a peça final (só o que vai para o Instagram)
+//   <cliente>/post-N/exportacao/capa-<tema>.png          capas extras, se o conteúdo pedir (capas: [...])
+//   <cliente>/post-N/conferir/previa.png           todos os slides em fila, para ler a sequência
+//   <cliente>/post-N/conferir/larga.png            só no carrossel infinito (panorama ou travessia no conteúdo): a tela
 //                                                  larga inteira, os cards colados em tamanho real, para conferir a
 //                                                  emenda (o que atravessa a divisa tem de casar no pixel)
-//   posts/<conteudo>/conferir/etapa-1/ e etapa-3/  as etapas de revisão
-//   posts/<conteudo>/conferir/zoom-... .png        os recortes ampliados
-//   posts/<conteudo>/conferir/camadas/             as camadas
-//   posts/<conteudo>/conferir/mapas/               os mapas de conferência (margens.jpg, construcao.jpg...)
+//   <cliente>/post-N/conferir/etapa-1/ e etapa-3/  as etapas de revisão
+//   <cliente>/post-N/conferir/zoom-... .png        os recortes ampliados
+//   <cliente>/post-N/conferir/camadas/             as camadas
+//   <cliente>/post-N/conferir/mapas/               os mapas de conferência (margens.jpg, construcao.jpg...)
 // Com --saida <pasta>: a peça final e a prévia na pasta; etapas, zoom, camadas e mapas em subpastas dela.
 //
-// A raiz do projeto é a pasta de cima desta (ferramentas/..). O modelo fica em design/modelo/ (ou modelo/, no kit).
+// A peça (<cliente>/post-N) diz onde está tudo: lib/caminhos.mjs. O modelo de arte fica em <cliente>/post-N/peca/.
 import { existsSync, mkdirSync, readFileSync, writeFileSync, unlinkSync } from 'node:fs';
 import { dirname, join, resolve, basename } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';

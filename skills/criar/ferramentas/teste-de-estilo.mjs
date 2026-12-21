@@ -4,10 +4,10 @@
 // (Este arquivo é igual no kit em português e no kit em inglês: na pasta "tools" ele fala inglês.)
 //
 // COMO USAR (no terminal, na pasta do projeto):
-//   node rodar.mjs teste-de-estilo posts/<slug>/arte/01.png estilo/referencias
+//   node rodar.mjs teste-de-estilo <cliente>/post-N/exportacao/01.png <cliente>/marca/referencias
 //   node rodar.mjs teste-de-estilo <capa.png> <ref1.png> <ref2.png> ... [--saida <pasta>]
 //        a capa vem primeiro; depois a pasta das referências ou as imagens, uma por uma
-//        --saida   onde gravar (padrão: posts/<slug>/conferir/ quando a capa está em posts/<slug>/arte/;
+//        --saida   onde gravar (padrão: <cliente>/post-N/conferir/ quando a capa está em <cliente>/post-N/exportacao/;
 //                  senão, a pasta da capa)
 //
 // O QUE SAI:

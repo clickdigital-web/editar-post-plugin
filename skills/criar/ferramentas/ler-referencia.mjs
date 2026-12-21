@@ -31,9 +31,9 @@
 // (as mesmas duas peças do recortar.mjs; sem o onnxruntime-node ele mede tudo menos os planos)
 //
 // COMO USAR (no terminal, dentro da pasta do projeto):
-//   node rodar.mjs ler-referencia <imagem ou pasta> [--saida estilo/medidas] [--sem-planos]
+//   node rodar.mjs ler-referencia <imagem ou pasta> [--saida <cliente>/marca/medidas] [--sem-planos]
 //        <pasta>        mede todas as imagens da pasta (png, jpg, webp)
-//        --saida        onde gravar (padrão: estilo/medidas, na pasta do projeto)
+//        --saida        onde gravar (padrão: <cliente>/marca/medidas, na pasta do projeto)
 //        --sem-planos   pula a leitura de profundidade (mais rápido)
 //
 // LIMITES (para não se enganar):
@@ -684,7 +684,7 @@ const saidaPedida = opcao('--saida');
 const semPlanos = flag('--sem-planos');
 depurar = flag('--depurar');
 const alvo = args[0] && resolve(args[0]);
-if (!alvo) sair('Uso: node rodar.mjs ler-referencia <imagem ou pasta> [--saida estilo/medidas] [--sem-planos]\n(a explicação está no começo deste arquivo)');
+if (!alvo) sair('Uso: node rodar.mjs ler-referencia <imagem ou pasta> [--saida <cliente>/marca/medidas] [--sem-planos]\n(a explicação está no começo deste arquivo)');
 if (!existsSync(alvo)) sair(`Não achei: ${alvo}`);
 const sharp = await carregar('sharp');
 if (!sharp) sair(`Falta o sharp. Na pasta do projeto, rode uma vez: ${INSTALAR}`);
