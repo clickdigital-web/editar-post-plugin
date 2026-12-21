@@ -1,0 +1,14 @@
+{
+  "ordem": ["magnific", "codex", "entrega", "navegador:gemini", "gemini-api"],
+  "motores": {
+    "magnific": { "ativo": true, "testado": false, "modelo_rosto": "Nano Banana Pro", "observacao": "conector MCP; confirmar o nome do modelo pela listagem" },
+    "codex": { "ativo": true, "testado": false, "observacao": "Codex CLI com o login do ChatGPT" },
+    "entrega": { "ativo": true, "testado": false, "url_padrao": "https://gemini.google.com" },
+    "navegador:gemini": { "ativo": true, "testado": false, "url": "https://gemini.google.com", "observacao": "Claude in Chrome com o login do usuário; cada download pede ok" },
+    "gemini-api": { "ativo": false, "testado": false, "observacao": "pago por imagem; GEMINI_API_KEY no .env" },
+    "openai-api": { "ativo": false, "testado": false, "observacao": "pago; OPENAI_API_KEY no .env" },
+    "heygen": { "ativo": false, "testado": false, "observacao": "conector HeyGen; não edita por referência (fora para rosto)" }
+  },
+  "limite_por_peca": "avisar sempre; sem teto automático",
+  "verificado_em": "2026-12-21"
+}
