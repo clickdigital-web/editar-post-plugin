@@ -44,3 +44,13 @@ test('proximaPeca usa o maior número + 1', () => {
   mkdirSync(join(t, 'novo'), { recursive: true });
   assert.equal(proximaPeca(t, 'novo'), 'post-1');
 });
+
+test('copiarPasta copia para destino com acento', async () => {
+  const { copiarPasta } = await import('../lib/caminhos.mjs');
+  const { writeFileSync, readdirSync } = await import('node:fs');
+  const t = criarTrabalhoTemp();
+  mkdirSync(join(t, 'origem', 'sub'), { recursive: true });
+  writeFileSync(join(t, 'origem', 'sub', 'a.txt'), 'x');
+  copiarPasta(join(t, 'origem'), join(t, 'ação destino'));
+  assert.deepEqual(readdirSync(join(t, 'ação destino', 'sub')), ['a.txt']);
+});

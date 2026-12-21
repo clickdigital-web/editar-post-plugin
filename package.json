@@ -2,5 +2,12 @@
   "name": "editar-post-plugin",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node --test \"skills/criar/testes/*.test.mjs\"" }
+  "scripts": {
+    "test": "node --test \"skills/criar/testes/*.test.mjs\""
+  },
+  "devDependencies": {
+    "onnxruntime-node": "^1.31.1",
+    "puppeteer": "^26.3.0",
+    "sharp": "^0.35.6"
+  }
 }

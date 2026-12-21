@@ -5,7 +5,7 @@
 //   <trabalho>/<cliente>/post-N/ uma peça
 //
 // As ferramentas recebem a peça como "cliente/post-N", um caminho (absoluto ou relativo) ou "." dentro da peça.
-import { existsSync, readdirSync, statSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 
 export function slugCliente(nome) {
@@ -65,4 +65,13 @@ export function proximaPeca(trabalho, cliente) {
       .map((n) => Number(n.slice(5)))
     : [];
   return `post-${(nums.length ? Math.max(...nums) : 0) + 1}`;
+}
+
+// Copia uma pasta inteira. (O fs.cpSync do Node 24 no Windows não copia nada quando o destino tem acento.)
+export function copiarPasta(origem, destino) {
+  mkdirSync(destino, { recursive: true });
+  for (const n of readdirSync(origem)) {
+    const o = join(origem, n), d = join(destino, n);
+    if (statSync(o).isDirectory()) copiarPasta(o, d); else copyFileSync(o, d);
+  }
 }
